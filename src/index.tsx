@@ -87,8 +87,12 @@ const Content: FC = () => {
       return (
         <ItemDetail
           item={bw.currentItem}
+          notification={bw.notification}
           loading={bw.loading}
           onBack={bw.clearCurrentItem}
+          onCopyPassword={bw.copyPassword}
+          onCopyUsername={bw.copyUsername}
+          onCopyTotp={bw.copyTotp}
           onGetPassword={bw.getPassword}
           onGetTotp={bw.getTotp}
         />
