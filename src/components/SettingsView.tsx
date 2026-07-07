@@ -14,18 +14,22 @@ interface SettingsViewProps {
   settings: PluginSettings;
   loading: boolean;
   cliInstalled: boolean;
+  scriptGenerated: boolean;
   onSave: (s: Partial<PluginSettings>) => Promise<void>;
   onLogout: () => void;
   onBack: () => void;
+  onGenerateScript: () => Promise<void>;
 }
 
 export const SettingsView: FC<SettingsViewProps> = ({
   settings,
   loading,
   cliInstalled,
+  scriptGenerated,
   onSave,
   onLogout,
   onBack,
+  onGenerateScript,
 }) => {
   const [serverUrl, setServerUrl] = useState(settings.server_url);
   const [autoLock, setAutoLock] = useState(settings.auto_lock_minutes);
@@ -103,6 +107,29 @@ export const SettingsView: FC<SettingsViewProps> = ({
           🚪  Log Out
         </ButtonItem>
       </PanelSectionRow>
+
+      {/* ---- Generate Install Script ---- */}
+      <PanelSectionRow>
+        <ButtonItem
+          layout="below"
+          onClick={onGenerateScript}
+          disabled={loading}
+        >
+          🛠️ Generate Installer Script
+        </ButtonItem>
+      </PanelSectionRow>
+      {scriptGenerated && (
+        <PanelSectionRow>
+          <Field>
+            <div style={{ fontSize: '0.9em', color: '#ccc' }}>
+              1. Ve al modo Escritorio<br/>
+              2. Haz click derecho sobre "Instalar_Bitwarden_CLI.sh" en tu escritorio<br/>
+              3. Selecciona "Ejecutar en Konsole"<br/>
+              4. Vuelve al modo Gaming
+            </div>
+          </Field>
+        </PanelSectionRow>
+      )}
     </PanelSection>
   );
 };

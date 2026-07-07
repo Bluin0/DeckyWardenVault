@@ -67,6 +67,7 @@ export function useBitwarden(): UseBitwardenReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notification, setNotification] = useState<Notification | null>(null);
+  const [scriptGenerated, setScriptGenerated] = useState<boolean>(false);
 
   const notificationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -114,6 +115,7 @@ export function useBitwarden(): UseBitwardenReturn {
     setError(null);
     try {
       const path = await backend<string>('generate_desktop_script');
+      setScriptGenerated(true);
       showNotification(`Script created on Desktop`, 'success');
     } catch (e: any) {
       setError(e.message);
@@ -360,6 +362,7 @@ export function useBitwarden(): UseBitwardenReturn {
     loading,
     error,
     notification,
+    scriptGenerated,
 
     init,
     checkCli,

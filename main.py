@@ -440,47 +440,20 @@ class Plugin:
             if not os.path.isdir(desktop_path):
                 desktop_path = "/home/deck"
             
-            script_path = os.path.join(desktop_path, "Instalar_Bitwarden_CLI.sh")
+            # Origen: el script dentro de nuestra carpeta de plugin
+            plugin_dir = os.path.dirname(os.path.realpath(__file__))
+            source_script = os.path.join(plugin_dir, "scripts", "install_bw_cli.sh")
             
-            script_content = f"""#!/bin/bash
-# Definimos la ruta local del usuario deck (no requiere sudo)
-BIN_DIR="/home/deck/.local/bin"
-BW_EXEC="$BIN_DIR/bw"
-
-echo "Preparando el entorno..."
-# Creamos la carpeta bin si no existe
-mkdir -p "$BIN_DIR"
-
-echo "Descargando la última versión de Bitwarden CLI para Linux..."
-# Bitwarden proporciona un enlace permanente a la última versión en formato zip
-curl -L -o /tmp/bw-cli.zip "https://vault.bitwarden.com/download/?app=cli&platform=linux"
-
-echo "Descomprimiendo el ejecutable..."
-# Extraemos solo el ejecutable 'bw' en la carpeta bin del usuario, sobrescribiendo si ya existe
-unzip -o /tmp/bw-cli.zip bw -d "$BIN_DIR"
-
-echo "Aplicando permisos de ejecución..."
-chmod +x "$BW_EXEC"
-
-echo "Limpiando archivos temporales..."
-rm /tmp/bw-cli.zip
-
-echo "----------------------------------------"
-echo "¡Bitwarden CLI instalado correctamente!"
-echo "Ruta: $BW_EXEC"
-echo "Versión instalada:"
-"$BW_EXEC" --version
-echo "----------------------------------------"
-echo "Ya puedes volver al modo Gaming. El plugin debería detectarlo automáticamente."
-
-read -p "Presiona Enter para cerrar esta ventana..."
-"""
-            with open(script_path, "w", encoding="utf-8") as f:
-                f.write(script_content)
+            # Destino: el escritorio
+            dest_script = os.path.join(desktop_path, "Instalar_Bitwarden_CLI.sh")
+            
+            import shutil
+            shutil.copy2(source_script, dest_script)
                 
             try:
-                st = os.stat(script_path).st_mode
-                os.chmod(script_path, st | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                import stat
+                st = os.stat(dest_script).st_mode
+                os.chmod(dest_script, st | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
             except Exception as chmod_err:
                 log.error("Failed to chmod desktop script: %s", chmod_err)
                 

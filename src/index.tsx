@@ -6,6 +6,7 @@ import {
   PanelSectionRow,
   Field,
   Spinner,
+  ButtonItem,
 } from '@decky/ui';
 import { FaLock, FaLockOpen } from 'react-icons/fa';
 
@@ -44,9 +45,26 @@ const Content: FC = () => {
         <PanelSectionRow>
           <Field>
             No se ha detectado el ejecutable 'bw'.
-            Instala el CLI en '/home/deck/.local/bin/bw'.
+            Instala el CLI en '/home/deck/.local/bin/bw' o pulsa este botón.
           </Field>
         </PanelSectionRow>
+        <PanelSectionRow>
+          <ButtonItem onClick={bw.generateDesktopScript} disabled={bw.loading}>
+            {bw.loading ? <Spinner width={16} height={16} /> : 'Generar Script Instalador'}
+          </ButtonItem>
+        </PanelSectionRow>
+        {bw.scriptGenerated && (
+          <PanelSectionRow>
+            <Field>
+              <div style={{ fontSize: '0.9em', color: '#ccc' }}>
+                1. Ve al modo Escritorio<br/>
+                2. Haz click derecho sobre "Instalar_Bitwarden_CLI.sh" en tu escritorio<br/>
+                3. Selecciona "Ejecutar en Konsole"<br/>
+                4. Vuelve al modo Gaming
+              </div>
+            </Field>
+          </PanelSectionRow>
+        )}
       </PanelSection>
     );
   }
@@ -94,9 +112,11 @@ const Content: FC = () => {
           settings={bw.settings}
           loading={bw.loading}
           cliInstalled={true}
+          scriptGenerated={bw.scriptGenerated}
           onSave={bw.saveSettings}
           onLogout={async () => { await bw.lock(); }}
           onBack={() => {}}
+          onGenerateScript={bw.generateDesktopScript}
         />
       </>
     );
