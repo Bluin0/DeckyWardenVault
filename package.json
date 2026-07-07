@@ -1,6 +1,6 @@
 {
   "name": "decky-bitwarden",
-  "version": "0.4.11",
+  "version": "0.4.12",
   "description": "Bitwarden vault access for Steam Deck Gaming Mode",
   "type": "module",
   "scripts": {

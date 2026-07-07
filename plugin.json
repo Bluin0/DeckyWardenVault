@@ -1,6 +1,6 @@
 {
   "name": "Bitwarden Vault",
-  "version": "v0.4.11",
+  "version": "v0.4.12",
   "author": "marc",
   "flags": ["root"],
   "publish": {

@@ -10,33 +10,62 @@ import type { BackendResponse } from '../types/bitwarden';
  * @returns `true` if the backend confirmed the copy succeeded.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {
-  // 1. Try Steam's native internal clipboard API first
-  try {
-    const SteamClient = (window as any).SteamClient;
-    if (SteamClient?.System?.Clipboard?.SetTextToClipboard) {
-      SteamClient.System.Clipboard.SetTextToClipboard(text);
-      return true;
-    }
-  } catch (e) {
-    console.warn('[decky-bitwarden] SteamClient clipboard failed:', e);
-  }
+  let copySuccess = false;
 
-  // 2. Try the browser's native clipboard API
   try {
-    if (navigator?.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch (e) {
-    console.warn('[decky-bitwarden] navigator.clipboard failed, falling back to backend:', e);
-  }
+    // Use the proven input simulation method for gaming mode
+    const tempInput = document.createElement('input');
+    tempInput.value = text;
+    tempInput.style.position = 'absolute';
+    tempInput.style.left = '-9999px';
+    document.body.appendChild(tempInput);
 
-  // Fallback to backend wl-copy
-  try {
-    const result = await call<{ text: string }, BackendResponse>('copy_to_clipboard', { text });
-    return result?.success === true;
+    // Focus and select the text
+    tempInput.focus();
+    tempInput.select();
+
+    // Try copying using execCommand first (most reliable in gaming mode)
+    try {
+      if (document.execCommand('copy')) {
+        copySuccess = true;
+      }
+    } catch (e) {
+      // If execCommand fails, try navigator.clipboard as fallback
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          copySuccess = true;
+        }
+      } catch (clipboardError) {
+        console.error('[decky-bitwarden] Both copy methods failed:', e, clipboardError);
+      }
+    }
+
+    // Clean up
+    document.body.removeChild(tempInput);
+    
+    // SteamClient Fallback if both fail
+    if (!copySuccess) {
+      const SteamClient = (window as any).SteamClient;
+      if (SteamClient?.System?.Clipboard?.SetTextToClipboard) {
+        SteamClient.System.Clipboard.SetTextToClipboard(text);
+        copySuccess = true;
+      }
+    }
+
   } catch (err) {
-    console.error('[decky-bitwarden] copyToClipboard backend failed:', err);
-    return false;
+    console.error('[decky-bitwarden] copyToClipboard fatal error:', err);
   }
+
+  // Fallback to backend wl-copy if everything in frontend failed
+  if (!copySuccess) {
+    try {
+      const result = await call<{ text: string }, BackendResponse>('copy_to_clipboard', { text });
+      copySuccess = result?.success === true;
+    } catch (err) {
+      console.error('[decky-bitwarden] copyToClipboard backend failed:', err);
+    }
+  }
+
+  return copySuccess;
 }
