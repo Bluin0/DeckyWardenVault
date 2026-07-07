@@ -10,7 +10,18 @@ import type { BackendResponse } from '../types/bitwarden';
  * @returns `true` if the backend confirmed the copy succeeded.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {
-  // First try the browser's native clipboard API
+  // 1. Try Steam's native internal clipboard API first
+  try {
+    const SteamClient = (window as any).SteamClient;
+    if (SteamClient?.System?.Clipboard?.SetTextToClipboard) {
+      SteamClient.System.Clipboard.SetTextToClipboard(text);
+      return true;
+    }
+  } catch (e) {
+    console.warn('[decky-bitwarden] SteamClient clipboard failed:', e);
+  }
+
+  // 2. Try the browser's native clipboard API
   try {
     if (navigator?.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
