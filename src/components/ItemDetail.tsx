@@ -96,10 +96,7 @@ export const ItemDetail: FC<ItemDetailProps> = ({
         {item.username && (
           <PanelSectionRow>
             <Field label="Username" bottomSeparator="standard">
-              <Focusable
-                style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                onActivate={() => {}}
-              >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ flex: 1, wordBreak: 'break-all' }}>
                   {item.username}
                 </span>
@@ -109,7 +106,7 @@ export const ItemDetail: FC<ItemDetailProps> = ({
                 >
                   📋
                 </DialogButton>
-              </Focusable>
+              </div>
             </Field>
           </PanelSectionRow>
         )}
@@ -117,10 +114,7 @@ export const ItemDetail: FC<ItemDetailProps> = ({
         {/* ---- Password ---- */}
         <PanelSectionRow>
           <Field label="Password" bottomSeparator="standard">
-            <Focusable
-              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              onActivate={() => {}}
-            >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span
                 style={{
                   flex: 1,
@@ -143,7 +137,7 @@ export const ItemDetail: FC<ItemDetailProps> = ({
               >
                 📋
               </DialogButton>
-            </Focusable>
+            </div>
           </Field>
         </PanelSectionRow>
 
