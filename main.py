@@ -618,7 +618,33 @@ class Plugin:
 
     async def copy_to_clipboard(self, text: str):
         try:
-            return {"success": False, "error": "Not implemented here"}
+            import subprocess
+            import os
+            # Intentar primero como usuario deck con variables de entorno de Wayland
+            env = os.environ.copy()
+            env["XDG_RUNTIME_DIR"] = "/run/user/1000"
+            env["WAYLAND_DISPLAY"] = "wayland-0"
+            
+            try:
+                subprocess.run(
+                    ["sudo", "-u", "deck", "wl-copy"],
+                    input=text,
+                    text=True,
+                    env=env,
+                    check=True,
+                    capture_output=True
+                )
+                return {"success": True}
+            except Exception:
+                # Fallback sin sudo (por si acaso el plugin ya corre con el env correcto)
+                subprocess.run(
+                    ["wl-copy"],
+                    input=text,
+                    text=True,
+                    check=True,
+                    capture_output=True
+                )
+                return {"success": True}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
