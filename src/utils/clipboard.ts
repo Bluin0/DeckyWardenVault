@@ -10,11 +10,22 @@ import type { BackendResponse } from '../types/bitwarden';
  * @returns `true` if the backend confirmed the copy succeeded.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {
+  // First try the browser's native clipboard API
   try {
-    const result = await call<[string], BackendResponse>('copy_to_clipboard', text);
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {
+    console.warn('[decky-bitwarden] navigator.clipboard failed, falling back to backend:', e);
+  }
+
+  // Fallback to backend wl-copy
+  try {
+    const result = await call<{ text: string }, BackendResponse>('copy_to_clipboard', { text });
     return result?.success === true;
   } catch (err) {
-    console.error('[decky-bitwarden] copyToClipboard failed:', err);
+    console.error('[decky-bitwarden] copyToClipboard backend failed:', err);
     return false;
   }
 }
