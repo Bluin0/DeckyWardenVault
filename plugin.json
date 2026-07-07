@@ -1,0 +1,12 @@
+{
+  "name": "Bitwarden Vault",
+  "version": "v0.4.3",
+  "author": "marc",
+  "flags": ["root"],
+  "publish": {
+    "tags": ["utility", "password-manager", "security"],
+    "description": "Access your Bitwarden password vault directly from Steam Deck Gaming Mode. Supports both Bitwarden Cloud and self-hosted servers (Vaultwarden). Search, browse, and copy passwords without leaving your game.",
+    "image": "https://bitwarden.com/images/icons/favicon-32x32.png"
+  },
+  "api_version": 1
+}
